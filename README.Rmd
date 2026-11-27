@@ -17,6 +17,10 @@ knitr::opts_chunk$set(
 
 A collection of functions for spatial analysis of microbiome data. Currently contains ARShift, a random shift test for bivariate point patterns. 
 
+## Update Nov 27, 2026
+
+spatbiome is now available on CRAN.
+
 ## Installation
 
 You can install the development version of spatbiome from [GitHub](https://github.com/) with:
