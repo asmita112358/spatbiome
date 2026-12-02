@@ -1,5 +1,5 @@
 #load functions in datagen.R here
-system.file("scripts", "datagen.R", package = "spatbiome")
+source(system.file("scripts", "datagen.R", package = "spatbiome", mustWork = TRUE))
 
 ## Simulate p-values under the null hypothesis
 p <- c()

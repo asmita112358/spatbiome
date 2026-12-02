@@ -1,4 +1,4 @@
-#' Tests whether two types of points co-cluster
+#' Area-corrected random shift test for spatial association of two point types
 #'
 #' Function to implement Area-adjusted Random Shift (ARShift), a non-parametric test to assess co-clustering of two point patterns. The test is based on the bivariate K-function and uses random shifts of one of the point patterns to generate a null distribution. The test is implemented in a parallelized manner for efficiency.
 #' As with bivariate Ripley's K-function, ARShift is directional. ARShift tests whether taxa/cell-type j co-clusters with taxa/cell-type i. This may be different from the co-clustering pattern of taxa/cell-type i with taxa/cell-type j. Therefore, it is recommended to run ARShift based on the scientific hypothesis of interest.
@@ -11,28 +11,94 @@
 #' @param correction A character vector specifying the type of border correction to be used in the K function.
 #' Available options are "isotropic", "translate", "translation" and "border". For very large datasets "border" is recommended.
 #' @param n_perm Number of random shifts
-#' @param k factor by which number of permutations is increased. Defaults to 1.1. For sparse processes k can be increased.
-#' @param alternative direction of the alternative. Can be "greater" (default), "less" or "two.sided". "greater" tests whether taxa/cell-type j co-clusters with taxa/cell-type i. "less" tests whether taxa/cell-type j avoids taxa/cell-type i.
-#' @param type K-function type: `"hom"` for the homogeneous cross-K function
-#'   or `"inhom"` for the inhomogeneous cross-K function. The `"inhom"` option
-#'   is experimental, intended for intensity reweighted stationary processes and is not described in the manuscript; if used results should be
-#'   interpreted with caution.
+#' @param k factor by which number of permutations is increased. Defaults to 1.1. For sparse processes and/or border correction k can be increased.
+#' @param type Type of K-function, "hom" (homogeneous, default) or "inhom"
+#' (inhomogeneous, experimental; see Details).
 #' @param sigma_val Bandwidth for evaluating inhomogeneous intensity in the inhomogeneous K. has a sensible default.
 #' @param lite logical, indicating whether the point process should be randomly thinned for efficiency. Recommended only for very large datasets. Defaults to \code{FALSE}.
 #' @param thin_prob numeric scalar between 0 and 1, indicating the thinning probability. Defaults to 0.5. Ignored if \code{lite = FALSE}.
 #' @param jump_radius Radius of the uniform disc from which the random shift vector is sampled. There is a sensible default.
 #' @param verbose Logical, indicating whether to print progress messages. Defaults to \code{FALSE}.
 #' @param workers Number of cores to be used in case of parallel computation. Defaults to 1, serial computation.
+#' @param alternative Direction of the test. Use `"clustering"` (the default)
+#'   for co-clustering, `"segregation"` for avoidance, or `"two.sided"` for
+#'   either. `"greater"` and `"less"` are aliases for `"clustering"` and
+#'   `"segregation"`, respectively.
+#' @details
+#' `ARShift` tests, on a single image, whether two point processes are
+#' spatially independent or spatially associated (clustered, segregated,
+#' or either).
 #'
+#' **Null and alternative hypotheses.** The null hypothesis is that points
+#' of types `i` and `j` are spatially independent: they come from
+#' independently superposed processes, while each process may have its own
+#' clustering pattern. Three alternatives are available:
+#'
+#' \describe{
+#'   \item{`"clustering"`}{Co-clustering (the default). More points of type
+#'   `j` lie near points of type `i` than expected under independence, so
+#'   \eqn{K_{ij}(r)} is larger than under the null.}
+#'   \item{`"segregation"`}{Fewer points of type `j` lie near points of type
+#'   `i` than expected under independence, so \eqn{K_{ij}(r)} is smaller than
+#'   under the null.}
+#'   \item{`"two.sided"`}{Tests for either co-clustering or segregation.}
+#' }
+#'
+#' **Method.** Points of type `j` are randomly shifted while points of type
+#' `i` remain fixed. The bivariate K-function is recomputed on the overlap
+#' of the original and shifted windows. Each K-function is centred by the
+#' mean of the shifted K-functions and scaled by the square root of the area
+#' on which it was computed, putting the curves on a common variance scale.
+#' The p-value is obtained using a global envelope test with the extreme
+#' rank length (ERL) measure (`rank_envelope`), which combines information
+#' across all distances `r`.
+#'
+#' **Assumptions.** The test assumes that each point type is a stationary
+#' point process within the image, so a shifted pattern has the same
+#' distribution as the original. Strong large-scale intensity trends across
+#' the image can lead to spurious detections.
+#'
+#' **Direction.** The two types play different roles: type `i` is held fixed
+#' and type `j` is shifted. Swapping `i` and `j` gives a closely related,
+#' but not identical, test.
+#'
+#' **Invalid shifts.** A shift is discarded if the overlap window contains
+#' no points of type `i` or `j`, or if the K-function cannot be computed on
+#' it. `ceiling(n_perm * k)` shifts are attempted, and the first `n_perm`
+#' valid shifts are used. If fewer than `n_perm` shifts are valid, a warning
+#' is issued and all valid shifts are used. Increase `k` in that case.
+#'
+#' **Inhomogeneous K-function.** With `type = "inhom"`, the inhomogeneous
+#' bivariate K-function (`Kcross.inhom`) is used instead of the homogeneous
+#' one. This option is experimental: `ARShift` has been evaluated only with
+#' `type = "hom"`, and using the inhomogeneous K-function changes the null
+#' hypothesis.
 #' @return A list containing:
 #' \describe{
-#'   \item{p}{P-value for the area adjusted random shift test.}
-#'   \item{K}{Observed bivariate K-function.}
+#'   \item{p}{The ARShift p-value. 'NA' if type 'i' or 'j' is absent from 'data' or if no shift was valid.}
+#'   \item{K}{Observed bivariate K-function}
 #'   \item{r}{Radii at which the K-function was evaluated.}
 #'   \item{n_attempts}{Total number of shift attempts made. This is equal to \code{ceiling(n_perm * k)}.}
 #'   \item{n_valid}{Number of valid random shift attempts. If this is less than \code{n_perm}, increase \code{k} in the function input.}
 #'   \item{n_perm}{Targeted number of random shifts.}
 #' }
+#' @references
+#' Roy, A. and Zhao, N. *ARShift: an area-corrected random shift test for
+#' co-clustering in spatial microbiome images.* Manuscript in preparation.
+#'
+#' Lotwick, H. W. and Silverman, B. W. (1982). Methods for analysing spatial
+#' processes of several types of points. *Journal of the Royal Statistical
+#' Society, Series B*, 44, 406--413.
+#'
+#' Mrkvička, T., Dvořák, J., González, J. A. and Mateu, J. (2021).
+#' Revisiting the random shift approach for testing in spatial statistics.
+#' *Spatial Statistics*, 42, 100430.
+#'
+#' Myllymäki, M., Mrkvička, T., Grabarnik, P., Seijo, H. and Hahn, U. (2017).
+#' Global envelope tests for spatial processes. *Journal of the Royal
+#' Statistical Society, Series B*, 79, 381--404.
+#'
+#' @seealso [spatstat.explore::Kcross()], [GET::rank_envelope()]
 #' @examples
 #' win <- spatstat.geom::square(1)
 #' a <- spatstat.random::rThomas(8, 0.05, 20, win)
@@ -65,11 +131,17 @@
 #' @author Asmita Roy
 #' @export
 ARShift <- function(data, i, j, r = NULL, rmax = NULL, correction = "isotropic",
-                    n_perm = 499, k = 1.1, alternative = "greater", type = "hom",
+                    n_perm = 499, k = 1.1, type = "hom",
                     sigma_val = NULL, lite = FALSE, thin_prob = 0.5,
-                    jump_radius = NULL, workers = 1, verbose = FALSE) {
+                    jump_radius = NULL, workers = 1, verbose = FALSE,
+                    alternative = "clustering") {
 
-  alternative <- base::match.arg(alternative, c("greater", "less", "two.sided"))
+  alternative <- base::match.arg(
+    alternative,
+    c("clustering", "segregation", "two.sided", "greater", "less")
+  )
+  direction <- base::switch(alternative, clustering = "greater",
+                            segregation = "less", alternative)
 
   log_progress <- function(...) {
     if (base::isTRUE(verbose)) {
@@ -230,7 +302,7 @@ ARShift <- function(data, i, j, r = NULL, rmax = NULL, correction = "isotropic",
     r = r,
     obs = T_0,
     sim_m = T_scaled,
-    direction = alternative
+    direction = direction
   )
 
   log_progress("ARShift: finished.")
