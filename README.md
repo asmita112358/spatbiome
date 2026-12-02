@@ -26,6 +26,18 @@ pak::pak("asmita112358/spatbiome", dependencies = TRUE)
 library(spatbiome)
 ```
 
+## Reporting bugs
+
+If you find a bug, [open an issue on
+GitHub](https://github.com/asmita112358/spatbiome/issues/new). Please
+include:
+
+- A minimal R example that reproduces the bug using simulated or
+  shareable data.
+- What you expected to happen and what happened, including the exact
+  error or warning.
+- The output of `packageVersion("spatbiome")` and `sessionInfo()`.
+
 ## Data generating functions and simulation scripts
 
 The package includes the data-generating functions in scripts/datagen.R.
