@@ -11,8 +11,11 @@
 #' @param correction A character vector specifying the type of border correction to be used in the K function.
 #' Available options are "isotropic", "translate", "translation" and "border". For very large datasets "border" is recommended.
 #' @param n_perm Number of random shifts
-#' @param k factor by which number of permutations is increased. Defaults to 1.2. For sparse processes k can be increased.
-#' @param type The type of K-function to compute, homogneous or inhomogeneous. Can be "hom" or "inhom". Defaults to homogeneous K.
+#' @param k factor by which number of permutations is increased. Defaults to 1.1. For sparse processes k can be increased.
+#' @param type K-function type: `"hom"` for the homogeneous cross-K function
+#'   or `"inhom"` for the inhomogeneous cross-K function. The `"inhom"` option
+#'   is experimental, intended for intensity reweighted stationary processes and is not described in the manuscript; if used results should be
+#'   interpreted with caution.
 #' @param sigma_val Bandwidth for evaluating inhomogeneous intensity in the inhomogeneous K. has a sensible default.
 #' @param lite logical, indicating whether the point process should be randomly thinned for efficiency. Recommended only for very large datasets. Deafults to \code{FALSE}.
 #' @param thin_prob numeric scalar between 0 and 1, indicating the thinning probability. Defaults to 0.5. Ignored if \code{lite = FALSE}.
@@ -61,7 +64,7 @@
 #' @author Asmita Roy
 #' @export
 ARShift <- function(data, i, j, r = NULL, rmax = NULL, correction = "isotropic",
-                    n_perm = 999, k = 1.1, type = "hom",
+                    n_perm = 499, k = 1.1, type = "hom",
                     sigma_val = NULL, lite = FALSE, thin_prob = 0.5,
                     jump_radius = NULL, workers = 1, verbose = FALSE) {
 
