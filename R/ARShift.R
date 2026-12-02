@@ -12,6 +12,7 @@
 #' Available options are "isotropic", "translate", "translation" and "border". For very large datasets "border" is recommended.
 #' @param n_perm Number of random shifts
 #' @param k factor by which number of permutations is increased. Defaults to 1.1. For sparse processes k can be increased.
+#' @param alternative direction of the alternative. Can be "greater" (default), "less" or "two.sided". "greater" tests whether taxa/cell-type j co-clusters with taxa/cell-type i. "less" tests whether taxa/cell-type j avoids taxa/cell-type i.
 #' @param type K-function type: `"hom"` for the homogeneous cross-K function
 #'   or `"inhom"` for the inhomogeneous cross-K function. The `"inhom"` option
 #'   is experimental, intended for intensity reweighted stationary processes and is not described in the manuscript; if used results should be
@@ -64,9 +65,11 @@
 #' @author Asmita Roy
 #' @export
 ARShift <- function(data, i, j, r = NULL, rmax = NULL, correction = "isotropic",
-                    n_perm = 499, k = 1.1, type = "hom",
+                    n_perm = 499, k = 1.1, alternative = "greater", type = "hom",
                     sigma_val = NULL, lite = FALSE, thin_prob = 0.5,
                     jump_radius = NULL, workers = 1, verbose = FALSE) {
+
+  alternative <- base::match.arg(alternative, c("greater", "less", "two.sided"))
 
   log_progress <- function(...) {
     if (base::isTRUE(verbose)) {
@@ -226,7 +229,8 @@ ARShift <- function(data, i, j, r = NULL, rmax = NULL, correction = "isotropic",
   pval_Kcross_area <- compute_envelope_pval(
     r = r,
     obs = T_0,
-    sim_m = T_scaled
+    sim_m = T_scaled,
+    direction = alternative
   )
 
   log_progress("ARShift: finished.")

@@ -1,5 +1,8 @@
 # spatbiome 0.1.1
 
+- Added the `alternative` argument to `ARShift()` for testing co-clustering
+  (`"greater"`, the default), avoidance (`"less"`), or either (`"two.sided"`).
+  Invalid alternatives are rejected before random shifts are simulated.
 - Reduced the default number of random shifts in `ARShift()` from 999 to 499.
 - Updated the package description to use “Area-corrected Random Shift” and
   clarified that the inhomogeneous cross-K option (`type = "inhom"`) is
