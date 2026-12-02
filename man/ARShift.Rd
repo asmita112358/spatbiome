@@ -11,7 +11,7 @@ ARShift(
   r = NULL,
   rmax = NULL,
   correction = "isotropic",
-  n_perm = 999,
+  n_perm = 499,
   k = 1.1,
   type = "hom",
   sigma_val = NULL,
@@ -38,9 +38,12 @@ Available options are "isotropic", "translate", "translation" and "border". For 
 
 \item{n_perm}{Number of random shifts}
 
-\item{k}{factor by which number of permutations is increased. Defaults to 1.2. For sparse processes k can be increased.}
+\item{k}{factor by which number of permutations is increased. Defaults to 1.1. For sparse processes k can be increased.}
 
-\item{type}{The type of K-function to compute, homogneous or inhomogeneous. Can be "hom" or "inhom". Defaults to homogeneous K.}
+\item{type}{K-function type: \code{"hom"} for the homogeneous cross-K function
+or \code{"inhom"} for the inhomogeneous cross-K function. The \code{"inhom"} option
+is experimental, intended for intensity reweighted stationary processes and is not described in the manuscript; if used results should be
+interpreted with caution.}
 
 \item{sigma_val}{Bandwidth for evaluating inhomogeneous intensity in the inhomogeneous K. has a sensible default.}
 
