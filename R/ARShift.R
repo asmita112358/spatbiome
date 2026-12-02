@@ -1,6 +1,6 @@
 #' Tests whether two types of points co-cluster
 #'
-#' Function to implement Area-adjusted Random Shift (ARShift), a non-paramteric test to assess co-clustering of two point patterns. The test is based on the bivariate K-function and uses random shifts of one of the point patterns to generate a null distribution. The test is implemented in a parallelized manner for efficiency.
+#' Function to implement Area-adjusted Random Shift (ARShift), a non-parametric test to assess co-clustering of two point patterns. The test is based on the bivariate K-function and uses random shifts of one of the point patterns to generate a null distribution. The test is implemented in a parallelized manner for efficiency.
 #' As with bivariate Ripley's K-function, ARShift is directional. ARShift tests whether taxa/cell-type j co-clusters with taxa/cell-type i. This may be different from the co-clustering pattern of taxa/cell-type i with taxa/cell-type j. Therefore, it is recommended to run ARShift based on the scientific hypothesis of interest.
 #'
 #' @param data The observed point process pattern on which the test will be applied. It must be a multitype point pattern where marks are factor.
@@ -18,7 +18,7 @@
 #'   is experimental, intended for intensity reweighted stationary processes and is not described in the manuscript; if used results should be
 #'   interpreted with caution.
 #' @param sigma_val Bandwidth for evaluating inhomogeneous intensity in the inhomogeneous K. has a sensible default.
-#' @param lite logical, indicating whether the point process should be randomly thinned for efficiency. Recommended only for very large datasets. Deafults to \code{FALSE}.
+#' @param lite logical, indicating whether the point process should be randomly thinned for efficiency. Recommended only for very large datasets. Defaults to \code{FALSE}.
 #' @param thin_prob numeric scalar between 0 and 1, indicating the thinning probability. Defaults to 0.5. Ignored if \code{lite = FALSE}.
 #' @param jump_radius Radius of the uniform disc from which the random shift vector is sampled. There is a sensible default.
 #' @param verbose Logical, indicating whether to print progress messages. Defaults to \code{FALSE}.
