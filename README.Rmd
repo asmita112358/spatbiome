@@ -38,6 +38,34 @@ Please include:
 - What you expected to happen and what happened, including the exact error or warning.
 - The output of `packageVersion("spatbiome")` and `sessionInfo()`.
 
+## Convert a data frame to a multitype point pattern
+
+Use one row per point. The `x` and `y` columns give its coordinates, and
+`cell_type` gives its type. The observation window describes the region
+where points were recorded. This example uses a 100 by 80 rectangle.
+
+```{r dataframe-to-ppp}
+cells <- data.frame(
+  x = c(15, 32, 74, 21, 58, 85),
+  y = c(12, 46, 24, 57, 35, 63),
+  cell_type = c("T_cell", "T_cell", "T_cell", "B_cell", "B_cell", "B_cell")
+)
+
+image_window <- spatstat.geom::owin(xrange = c(0, 100), yrange = c(0, 80))
+
+cells_ppp <- spatstat.geom::ppp(
+  x = cells$x,
+  y = cells$y,
+  window = image_window,
+  marks = factor(cells$cell_type)
+)
+
+levels(spatstat.geom::marks(cells_ppp))
+```
+
+`cells_ppp` is ready to pass to `ARShift()` with `i = "T_cell"` and
+`j = "B_cell"`.
+
 ## Data generating functions and simulation scripts
 
 The package includes the data-generating functions in scripts/datagen.R. To locate this script and the results_in_paper directory in your installed copy of spatbiome, run
