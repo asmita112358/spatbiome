@@ -40,7 +40,7 @@ Please include:
 
 ## Convert a data frame to a multitype point pattern
 
-Use one row per point. The `x` and `y` columns give its coordinates, and
+ARShift uses a point process object as input. The following section describes how to convert a data frame or a matrix to a ppp object. The `x` and `y` columns give its coordinates, and
 `cell_type` gives its type. The observation window describes the region
 where points were recorded. This example uses a 100 by 80 rectangle.
 
@@ -147,3 +147,33 @@ res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 2, type = "ho
 res
 
 ```
+
+
+## Example 3. Alternative hypothesis: co-clustering point patterns in an irregular window
+
+Example irregular window is loaded from package MiSA. As in example 2, points of type 2 are placed close to points of type 1 to mimic association between point types.
+```{r}
+#remotes::install_github("liuruoqian/MiSA", build_vignettes = TRUE)
+library(MiSA)
+W <- example_window
+W_new <- example_window
+
+#Optional downscaling. Results in manuscript use downscaled version.
+W_new$bdry[[1]]$x <- scale(W$bdry[[1]]$x, center = 0, scale = 6000)
+W_new$bdry[[1]]$y <- scale(W$bdry[[1]]$y, center = 0, scale = 6000)
+W_new$xrange <- range(W_new$bdry[[1]]$x)
+W_new$yrange <- range(W_new$bdry[[1]]$y)
+
+X <- generate_LGCP(win = W_new, corrfun = "exponential", mu = 5.5, scale = 0.1, dependant = TRUE)
+plot_X <- data.frame(X)
+ggplot(plot_X, aes(x = x, y = y, color = marks)) +
+  geom_point() +
+  labs(title = "Simulated dependent LGCP in irregular window", x = "X coordinate", y = "Y coordinate", color = "Point Type") +
+  theme_minimal()
+```
+
+```{r}
+res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 2, type = "hom")
+res
+```
+
