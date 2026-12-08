@@ -16,7 +16,8 @@ Suggests:
     ggplot2,
     knitr,
     mcprogress,
-    rmarkdown
+    rmarkdown,
+    MiSA
 VignetteBuilder: knitr
 License: AGPL (>= 3)
 Config/roxygen2/version: 8.1.0

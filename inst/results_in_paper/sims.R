@@ -9,10 +9,17 @@ source("~/Library/CloudStorage/OneDrive-JohnsHopkins/Spatial_assoc_test/ARShift/
 #source("~/Library/CloudStorage/OneDrive-JohnsHopkins/Spatial_assoc_test/ARShift/main_fun_fast.R", echo = FALSE)
 
 
-#Load Irregular window if needed
-path <- "2023_10_18_hsdm_slide_IIL_fov_01_centroid_sciname.csv"
-load(paste0("/Users/asmitaroy/Library/CloudStorage/OneDrive-JohnsHopkins/Spatial_microbiome4/spatial_microbiome4/windows/", path, ".RData"))
+#Load Irregular window from MiSA package if needed
+#remotes::install_github("liuruoqian/MiSA", build_vignettes = TRUE)
+library(MiSA)
+W <- example_window
+W_new <- example_window
 
+#Optional downscaling. Results in manuscript use downscaled version.
+W_new$bdry[[1]]$x <- scale(W$bdry[[1]]$x, center = 0, scale = 6000)
+W_new$bdry[[1]]$y <- scale(W$bdry[[1]]$y, center = 0, scale = 6000)
+W_new$xrange <- range(W_new$bdry[[1]]$x)
+W_new$yrange <- range(W_new$bdry[[1]]$y)
 
 ###################################
 ##Simulations in the manuscript
