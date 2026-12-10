@@ -89,7 +89,7 @@ ggplot(plot_X, aes(x = x, y = y, color = marks)) +
 ```
 
 ```{r}
-res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 5, type = "hom")
+res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 2, type = "hom")
 res
 
 ```
@@ -108,7 +108,7 @@ ggplot(plot_X, aes(x = x, y = y, color = marks)) +
 ```
 
 ```{r}
-res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 5, type = "hom")
+res <- ARShift(data = X, i = "1", j = "2", n_perm = 499, workers = 2, type = "hom")
 res
 
 ```
